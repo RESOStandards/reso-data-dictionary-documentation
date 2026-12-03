@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wired In</title>
+<meta name="description" content="Smart home values in the RESO Data Dictionary, and how many markets send them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* One light page. The house carries the idea: each smart home value is a lit indicator where it lives, amber for the
+   Data Dictionary values; slate marks the fields outside the Data Dictionary. */
+:root {
+  color-scheme: light;
+  --ground: #f2f4f6; --panel: #ffffff; --ink: #18212b; --ink-2: #4a5866; --muted: #66727e; --rule: #d9dfe5;
+  --amber: #b8690f; --amber-text: #a65b08; --amber-soft: #f6e4cc; --amber-glow: #f9d9ae;
+  --slate: #4f5b93; --slate-soft: #e3e6f3; --line: #8b97a3; --wall: #e9edf1;
+  --display: 'Sora', 'Segoe UI', system-ui, sans-serif; --body: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.55 var(--body); }
+a { color: inherit; text-decoration-color: color-mix(in srgb, var(--amber) 65%, transparent); text-underline-offset: 3px; }
+a:hover, a:focus-visible { color: var(--amber-text); }
+a:focus-visible, .row:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top .eyebrow { font: 600 12px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.top h1 { font: 700 clamp(40px, 7vw, 64px)/1 var(--display); margin: 12px 0 12px; letter-spacing: -.01em; }
+.top .dek { font-size: 17px; max-width: 64ch; margin: 0; color: var(--ink-2); }
+.figure { margin: 22px 0 6px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 8px 4px; overflow-x: auto; }
+.house { display: block; width: 100%; min-width: 760px; height: auto; }
+.scroll-hint { display: none; color: var(--muted); font-size: 12.5px; margin: 0 4px 6px; }
+.house .ground { fill: #e6ebe3; }
+.house .roof { fill: var(--wall); stroke: var(--line); stroke-width: 2; }
+.house .walls { fill: #fbfcfd; stroke: var(--line); stroke-width: 2; }
+.house .wall { stroke: var(--line); stroke-width: 2; }
+.house .door { fill: var(--wall); stroke: var(--line); stroke-width: 1.5; }
+.house .fixture { fill: var(--wall); stroke: #c3ccd5; stroke-width: 1.5; }
+.house .ramp { fill: var(--wall); stroke: var(--line); stroke-width: 1.5; }
+.house .lawn { stroke: #9bb48f; stroke-width: 4; stroke-linecap: round; }
+.house .room { font: 600 13px var(--body); fill: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.house .dot { fill: var(--amber-glow); stroke: var(--amber); stroke-width: 2; fill-opacity: .9; }
+.house .core { fill: var(--amber); }
+.house .ring { fill: none; stroke: var(--amber); stroke-width: 2; }
+.house .wire { stroke: var(--amber); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.house .lbl { font: 600 14px var(--body); fill: var(--ink); paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+.house .lbl .n { font-weight: 400; fill: var(--ink-2); }
+.house .lead { fill: none; stroke: var(--line); stroke-width: 1; }
+.figcap { margin: 6px 4px 0; color: var(--muted); font-size: 12.5px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.stat { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 14px; position: relative; }
+.stat::before { content: ""; position: absolute; top: 16px; right: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+.stat.own::before { background: var(--slate); box-shadow: 0 0 0 3px var(--slate-soft); }
+.stat b { display: block; font: 700 38px/1 var(--display); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+.stat.std b { color: var(--amber-text); }
+.stat.own b { color: var(--slate); }
+.stat span { color: var(--ink-2); font-size: 14px; }
+h2 { font: 700 24px/1.15 var(--display); margin: 34px 0 4px; }
+.sub { margin: 0 0 14px; color: var(--ink-2); max-width: 72ch; }
+.chart { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 16px 10px; }
+.ticks { position: relative; height: 16px; margin-left: calc(36% + 12px); margin-right: calc(178px + 12px); color: var(--muted); font: 500 11px/1 var(--mono); }
+.ticks i { position: absolute; font-style: normal; transform: translateX(-50%); }
+.scale-note { display: none; color: var(--muted); font-size: 12.5px; margin: 0 0 6px; }
+ol { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: 36% 1fr 178px; gap: 4px 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--rule); }
+.name .head { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.led { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+.name .v { font-weight: 600; }
+.name .in { display: block; color: var(--muted); font-size: 12.5px; padding-left: 16px; }
+.tag { flex: none; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--wall); color: var(--ink-2); white-space: nowrap; }
+.tag.t21 { background: var(--amber-soft); color: var(--amber-text); }
+.bar { height: 14px; border-left: 1px solid var(--rule); }
+.bar i { display: block; height: 100%; background: var(--amber); border-radius: 0 7px 7px 0; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num b { font: 700 18px/1 var(--display); }
+.num span { color: var(--ink-2); font-size: 13px; }
+.def { grid-column: 1 / -1; margin: 2px 0 0 16px; color: var(--ink-2); font-size: 13px; max-width: 86ch; display: none; }
+.def span { font-weight: 600; color: var(--muted); }
+.row:hover .def, .row:focus-within .def, .row:focus .def { display: block; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
+.hint-narrow { display: none; }
+.own-panel { margin-top: 22px; background: var(--slate-soft); border-radius: 10px; padding: 18px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.own-panel .big { font: 700 44px/1 var(--display); color: var(--slate); font-variant-numeric: tabular-nums; }
+.own-panel p { margin: 0; max-width: 66ch; }
+footer { margin-top: 34px; border-top: 1px solid var(--rule); padding-top: 14px; color: var(--ink-2); font-size: 13px; }
+footer p { margin: 0 0 8px; max-width: 92ch; }
+@media (max-width: 640px) {
+  .row { grid-template-columns: 1fr; gap: 6px; }
+  .ticks { display: none; }
+  .scale-note { display: block; }
+  .scroll-hint { display: block; }
+  .hint-wide { display: none; }
+  .hint-narrow { display: inline; }
+  .name .head { flex-wrap: wrap; }
+  .def { margin-left: 0; }
+  .own-panel { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: width .4s ease; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">RESO Data Dictionary · Industry Aggregates, December 3, 2026</div>
+  <h1>Wired In</h1>
+  <p class="dek">The Data Dictionary has no smart home field. It has nine smart home values in four Property fields, and 123 of the 431 markets that send Property data already send at least one. Only 14 send a smart home field that is not in the Data Dictionary.</p>
+</header>
+<figure class="figure" style="margin-inline:0">
+<p class="scroll-hint">Scroll the picture sideways to see the whole house.</p>
+<svg viewBox="96 40 914 470" role="img" aria-labelledby="house-title house-desc" class="house">
+<title id="house-title">Smart home values, placed in a house</title>
+<desc id="house-desc">A house in cross-section. Each Data Dictionary smart home value is a dot where it lives, sized by the number of markets that send it: Smart Home, 71; Smart Thermostat, 70; Smart Technology, 47; Smart Light(s), 28; Smart Appliance(s), 21; Smart Camera(s)/Recording, 21; Smart Lock(s), 21; Smart Irrigation, 18; Smart Technology for Accessibility, 1.</desc>
+<rect x="0" y="440" width="1010" height="70" class="ground" />
+<path d="M 240 190 L 480 70 L 720 190 Z" class="roof" />
+<rect x="260" y="190" width="440" height="250" class="walls" />
+<line x1="410" y1="190" x2="410" y2="440" class="wall" />
+<rect x="690" y="340" width="10" height="100" class="door" />
+<rect x="270" y="342" width="56" height="98" rx="3" class="fixture" />
+<rect x="332" y="402" width="70" height="38" rx="3" class="fixture" />
+<rect x="510" y="408" width="100" height="32" rx="4" class="fixture" />
+<path d="M 700 440 L 790 440 L 700 416 Z" class="ramp" />
+<line x1="820" y1="440" x2="980" y2="440" class="lawn" />
+<text x="335" y="214" text-anchor="middle" class="room">Kitchen</text>
+<text x="555" y="214" text-anchor="middle" class="room">Living room</text>
+<text x="975" y="430" text-anchor="end" class="room">Yard</text>
+<polyline points="560.0,417.3 470.0,459.0" class="lead" />
+<circle cx="560" cy="392" r="25.3" class="dot" />
+<circle cx="560" cy="392" r="2.6" class="core" />
+<text x="470" y="474" text-anchor="middle" class="lbl">Smart Home<tspan x="470" dy="17" class="n">71 markets</tspan></text>
+<polyline points="384.9,300.0 234.0,291.0" class="lead" />
+<circle cx="410" cy="300" r="25.1" class="dot" />
+<circle cx="410" cy="300" r="2.6" class="core" />
+<text x="228" y="296" text-anchor="end" class="lbl">Smart Thermostat<tspan x="228" dy="17" class="n">70 markets</tspan></text>
+<polyline points="652.6,356.0 802.0,345.0" class="lead" />
+<circle cx="632" cy="356" r="20.6" class="dot" />
+<circle cx="632" cy="356" r="2.6" class="core" />
+<text x="808" y="350" text-anchor="start" class="lbl">Smart Technology<tspan x="808" dy="17" class="n">47 markets · accessibility</tspan></text>
+<polyline points="715.9,292.0 802.0,277.0" class="lead" />
+<circle cx="700" cy="292" r="15.9" class="dot" />
+<circle cx="700" cy="292" r="2.6" class="core" />
+<text x="808" y="282" text-anchor="start" class="lbl">Smart Light(s)<tspan x="808" dy="17" class="n">28 markets · inside and out</tspan></text>
+<polyline points="326.3,396.0 234.0,387.0" class="lead" />
+<circle cx="340" cy="396" r="13.7" class="dot" />
+<circle cx="340" cy="396" r="2.6" class="core" />
+<text x="228" y="392" text-anchor="end" class="lbl">Smart Appliance(s)<tspan x="228" dy="17" class="n">21 markets</tspan></text>
+<polyline points="713.7,226.0 802.0,209.0" class="lead" />
+<circle cx="700" cy="226" r="13.7" class="dot" />
+<circle cx="700" cy="226" r="2.6" class="core" />
+<text x="808" y="214" text-anchor="start" class="lbl">Smart Camera(s)/Recording<tspan x="808" dy="17" class="n">21 markets · inside and out</tspan></text>
+<polyline points="725.7,400.0 802.0,405.0" class="lead" />
+<circle cx="712" cy="400" r="13.7" class="dot" />
+<circle cx="712" cy="400" r="2.6" class="core" />
+<text x="808" y="410" text-anchor="start" class="lbl">Smart Lock(s)<tspan x="808" dy="17" class="n">21 markets</tspan></text>
+<polyline points="900.0,452.7 900.0,459.0" class="lead" />
+<circle cx="900" cy="440" r="12.7" class="dot" />
+<circle cx="900" cy="440" r="2.6" class="core" />
+<text x="900" y="474" text-anchor="middle" class="lbl">Smart Irrigation<tspan x="900" dy="17" class="n">18 markets</tspan></text>
+<polyline points="640.0,427.0 660.0,459.0" class="lead" />
+<circle cx="640" cy="424" r="3.0" class="dot" />
+<circle cx="640" cy="424" r="2.6" class="core" />
+<text x="660" y="474" text-anchor="middle" class="lbl">Smart Technology for Accessibility<tspan x="660" dy="17" class="n">1 market</tspan></text>
+</svg>
+</figure>
+<p class="figcap">Each dot sits where the value lives, and its area is proportional to the markets that send it. A value that is both an interior and an exterior feature sits on the outer wall and counts once.</p>
+<section class="stats" aria-label="Headline figures">
+  <div class="stat std"><b>123 of 431</b><span>markets send at least one Data Dictionary smart home value (29%)</span></div>
+  <div class="stat std"><b>15 of 30</b><span>providers carry those values for their markets</span></div>
+  <div class="stat own"><b>14</b><span>markets send a smart home field that is not in the Data Dictionary, through five providers</span></div>
+</section>
+<h2>Markets sending each smart home value</h2>
+<p class="sub">The nine Data Dictionary 2.1 values named Smart, each with the number of the 431 markets that send it and the providers those markets send it through. Smart Light(s) and Smart Camera(s)/Recording are values of two Property fields and count once. The tag says which Data Dictionary version made each a standard value.</p>
+<div class="chart">
+  <div class="ticks" aria-hidden="true"><i style="left:0.00%">0</i><i style="left:25.00%">20</i><i style="left:50.00%">40</i><i style="left:75.00%">60</i><i style="left:100.00%">80</i></div>
+  <p class="scale-note">Bars run from 0 to 80 markets.</p>
+  <ol>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/InteriorOrRoomFeatures/Smart%20Home/" target="_top">Smart Home</a></span><span class="tag t17">Since 1.7</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/InteriorFeatures/" target="_top">Interior Features</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:88.75%"></i></div>
+  <div class="num"><b>71</b> <span>markets · 12 providers</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> A generic term for electronic automation of features such as lighting, heating/cooling, security and other amenities. The features are typically linked through an app or software via one or more third-party services. The features are also known for their convenience and energy efficiency.</p>
+</li>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/InteriorOrRoomFeatures/Smart%20Thermostat/" target="_top">Smart Thermostat</a></span><span class="tag t17">Since 1.7</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/InteriorFeatures/" target="_top">Interior Features</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:87.50%"></i></div>
+  <div class="num"><b>70</b> <span>markets · 11 providers</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> A heating/cooling control unit that has convenience and energy-saving aspects. A smart thermostat may also integrate with a larger smart home system and typically operates through a third-party service.</p>
+</li>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/AccessibilityFeatures/Smart%20Technology/" target="_top">Smart Technology</a></span><span class="tag t17">Since 1.7</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/AccessibilityFeatures/" target="_top">Accessibility Features</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:58.75%"></i></div>
+  <div class="num"><b>47</b> <span>markets · 8 providers</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> Smart Home (computer-controlled) and/or smart products (e.g., voice-activated controls, voice reminder, remote monitoring of individuals with dementia).</p>
+</li>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/ExteriorFeatures/Smart%20Light(s)/" target="_top">Smart Light(s)</a></span><span class="tag t20">New in 2.0</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/ExteriorFeatures/" target="_top">Exterior Features</a> and <a href="https://dd.reso.org/DD2.1/Property/InteriorFeatures/" target="_top">Interior Features</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:35.00%"></i></div>
+  <div class="num"><b>28</b> <span>markets · 7 providers</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> A lighting control unit that has convenience and energy-saving aspects. Smart lights may also integrate with a larger smart home system and typically operates through a third-party service.</p>
+</li>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/Appliances/Smart%20Appliance(s)/" target="_top">Smart Appliance(s)</a></span><span class="tag t20">New in 2.0</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/Appliances/" target="_top">Appliances</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:26.25%"></i></div>
+  <div class="num"><b>21</b> <span>markets · 6 providers</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> Appliances that have convenience and energy saving aspects. Smart appliances may also integrate with a larger smart home system and typically operate through a third-party service.</p>
+</li>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/ExteriorFeatures/Smart%20Camera(s)%2FRecording/" target="_top">Smart Camera(s)/Recording</a></span><span class="tag t20">New in 2.0</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/ExteriorFeatures/" target="_top">Exterior Features</a> and <a href="https://dd.reso.org/DD2.1/Property/InteriorFeatures/" target="_top">Interior Features</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:26.25%"></i></div>
+  <div class="num"><b>21</b> <span>markets · 7 providers</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> A camera or recording control unit that has convenience and energy-saving aspects. A smart camera may also integrate with a larger smart home system and typically operates through a third-party service.</p>
+</li>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/ExteriorFeatures/Smart%20Lock(s)/" target="_top">Smart Lock(s)</a></span><span class="tag t20">New in 2.0</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/ExteriorFeatures/" target="_top">Exterior Features</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:26.25%"></i></div>
+  <div class="num"><b>21</b> <span>markets · 7 providers</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> A locking system that has convenience and safety aspects. A smart-locking system may also integrate with a larger smart home system and typically operates through a third-party service.</p>
+</li>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/ExteriorFeatures/Smart%20Irrigation/" target="_top">Smart Irrigation</a></span><span class="tag t20">New in 2.0</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/ExteriorFeatures/" target="_top">Exterior Features</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:22.50%"></i></div>
+  <div class="num"><b>18</b> <span>markets · 6 providers</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> An irrigation system that has convenience and energy-saving aspects. A smart irrigation system may also integrate with a larger smart home system and typically operates through a third-party service.</p>
+</li>
+<li class="row" tabindex="0">
+  <div class="name"><span class="head"><span class="led" aria-hidden="true"></span><span class="v"><a href="https://dd.reso.org/DD2.1/lookups/InteriorOrRoomFeatures/Smart%20Technology%20for%20Accessibility/" target="_top">Smart Technology for Accessibility</a></span><span class="tag t21">New in 2.1</span></span><span class="in">in <a href="https://dd.reso.org/DD2.1/Property/InteriorFeatures/" target="_top">Interior Features</a></span></div>
+  <div class="bar" aria-hidden="true"><i style="width:1.25%"></i></div>
+  <div class="num"><b>1</b> <span>market · 1 provider</span></div>
+  <p class="def"><span>Data Dictionary 2.1:</span> Technology features of home or appliances that are adapted for use by differently abled persons. Use of term ‘accessible’ or ‘accessibility’ does not imply conformity to building codes or with FHA or HUD accessibility guidelines.</p>
+</li>
+  </ol>
+  <p class="hint"><span class="hint-wide">Hover over a value, or tab to it, to read its Data Dictionary definition.</span><span class="hint-narrow">Tap a value to read its Data Dictionary definition.</span></p>
+</div>
+<div class="own-panel">
+  <div class="big">14</div>
+  <p><b>A field outside the standard.</b> Fourteen markets, through five providers, send a field for smart home features that is not in the Data Dictionary. Ten of them also send at least one of the standard values above. Those values reach about nine times as many markets in all.</p>
+</div>
+<footer>
+  <p><b>Source.</b> The Industry Aggregates run of December 3, 2026 (build 4e1b8f84) covers 431 markets across 30 providers that send Property data, and every share is of those. A market counts once however many of its providers send a value. Only the latest certification report for each market and system is read.</p>
+  <p><b>Counting.</b> A market counts for a value when it sends it as a value of its Data Dictionary field, in Property or in room features, or as a field of its own. The display spelling and the Legacy OData form both count, and so does any form that differs only by case, spacing, punctuation, a plural or one typing slip. This page counts markets, not listings. The interior values are also values of room features, and the exterior and accessibility values are also values of the Building fields; no market sends them in the Building fields. Free-text remarks are not counted. <a href="https://dd.reso.org/DD2.1/lookups/GreenWaterConservation/Water-Smart%20Landscaping/" target="_top">Water-Smart Landscaping</a> is a water conservation value, and <a href="https://dd.reso.org/DD2.1/lookups/AccessibilityFeatures/Electronic%20Environmental%20Controls/" target="_top">Electronic Environmental Controls</a>, for programmable controls, is not named Smart; neither is counted here.</p>
+  <p><b>A field outside the standard.</b> Providers name their own fields either on their own or as a list and one of its values, with one field for each value. That panel counts a field named on its own with Smart in the name, any value of a list with Smart in its name and a value under another list that names smart home features. A field that names one Data Dictionary value under another list, such as a smart thermostat under interior features, counts for that value instead. Other smart-named values under other lists, such as wiring, are not counted on this page.</p>
+  <p><b>Status.</b> Values and definitions from Data Dictionary 2.1. Version matters here: 235 of the 500 certification reports read are on Data Dictionary 1.7, where only Smart Home, Smart Thermostat and Smart Technology are standard values. Five more became standard in 2.0 and one in 2.1, and 64 of the reports are on 2.1, so the counts for the newer values are early.</p>
+</footer>
+</div>
+</body>
+</html>

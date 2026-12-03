@@ -64,6 +64,13 @@ const INFOGRAPHICS_SLUG = 'infographics';
 const INFOGRAPHICS_SOURCE_DIR = join(__dirname, 'infographics');
 const INFOGRAPHICS = [
   {
+    slug: 'wired-in',
+    title: 'Wired In',
+    summary: 'The smart home values in the Data Dictionary, where each one lives and how many markets send it',
+    file: 'wired-in-2026-12-03.html',
+    dataRun: 'Industry Aggregates, December 3, 2026',
+  },
+  {
     slug: 'built-to-withstand',
     title: 'Built to Withstand',
     summary: 'How markets send disaster mitigation features, and the field approved or proposed for each',
